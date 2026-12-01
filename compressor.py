@@ -14,26 +14,20 @@ def compute_svd_scratch(A: np.ndarray):
     Compute the Singular Value Decomposition (A = U @ diag(S) @ Vt) 
     from scratch using the eigendecomposition of the Gram matrix (A^T @ A).
     """
-    # Compute the symmetric positive semi-definite matrix A^T * A
     ATA = A.T @ A
     
-    # Extract eigenvalues and right singular vectors (V)
     eigenvalues, V = np.linalg.eigh(ATA)
 
-    # Sort eigenvalues and corresponding eigenvectors in descending order
     sorted_idx = np.argsort(eigenvalues)[::-1]
     eigenvalues = np.maximum(eigenvalues[sorted_idx], 0.0)  # clamp tiny negative numerical noise
     V = V[:, sorted_idx]
 
-    # Singular values are the square roots of the eigenvalues
     singular_values = np.sqrt(eigenvalues)
 
-    # Filter out near-zero singular values to prevent division by zero when computing U
     valid_mask = singular_values > 1e-10
     S = singular_values[valid_mask]
     V = V[:, valid_mask]
 
-    # Derive left singular vectors: u_i = (A @ v_i) / sigma_i
     U = (A @ V) / S
 
     return U, S, V.T
@@ -82,7 +76,7 @@ def plot_compression_results(original: np.ndarray, U: np.ndarray, S: np.ndarray,
 
 
 if __name__ == "__main__":
-    # 1. Numerical verification on a deterministic 3x3 matrix
+
     toy_matrix = np.array([
         [1.0, 2.0, 3.0],
         [4.0, 5.0, 6.0],
@@ -93,7 +87,6 @@ if __name__ == "__main__":
     rec_toy = reconstruct_rank_k(U_toy, S_toy, Vt_toy, k=len(S_toy))
     print(f"Toy Matrix Max Reconstruction Error: {np.max(np.abs(toy_matrix - rec_toy)):.2e}")
 
-    # 2. Image compression test (uncomment once you add 'sample.jpg' to the folder)
-    # img = load_grayscale_image("sample.jpg")
-    # U, S, Vt = compute_svd_scratch(img)
-    # plot_compression_results(img, U, S, Vt)
+    img = load_grayscale_image("sample.jpg")
+    U, S, Vt = compute_svd_scratch(img)
+    plot_compression_results(img, U, S, Vt)
