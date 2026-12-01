@@ -16,10 +16,12 @@ $$A = U \Sigma V^T$$
 ## Setup & Usage
 
 1. Clone the repository and set up a virtual environment:
+
 ```bash
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
+```
 
 ## Results & Visual Comparison
 
