@@ -114,6 +114,43 @@ def plot_explained_variance(explained_variance_ratio: np.ndarray, threshold: flo
     plt.tight_layout()
     plt.show()
 
+def load_rgb_image(image_path: str) -> np.ndarray:
+    """Load an image in RGB format and normalize pixel values to [0, 1]."""
+    img = Image.open(image_path).convert('RGB')
+    return np.asarray(img, dtype=np.float64) / 255.0
+
+
+def compress_rgb_image(rgb_img: np.ndarray, k: int) -> np.ndarray:
+    """Apply rank-k SVD compression independently across Red, Green, and Blue channels."""
+    channels_reconstructed = []
+    for c in range(3):  # 0: Red, 1: Green, 2: Blue
+        U, S, Vt = compute_svd_scratch(rgb_img[:, :, c])
+        rec_channel = reconstruct_rank_k(U, S, Vt, k)
+        channels_reconstructed.append(rec_channel)
+    
+    # Stack the 3 channels back into an (H, W, 3) RGB image
+    rgb_reconstructed = np.stack(channels_reconstructed, axis=-1)
+    return np.clip(rgb_reconstructed, 0.0, 1.0)
+
+
+def plot_rgb_compression(original_rgb: np.ndarray, ranks=(5, 20, 50, 100)):
+    """Visualize color image compression across multiple rank-k approximations."""
+    fig, axes = plt.subplots(1, len(ranks) + 1, figsize=(16, 5))
+    
+    axes[0].imshow(original_rgb)
+    axes[0].set_title(f"Original RGB\n({original_rgb.shape[0]}x{original_rgb.shape[1]}x3)")
+    axes[0].axis('off')
+    
+    for idx, k in enumerate(ranks):
+        rec_rgb = compress_rgb_image(original_rgb, k)
+        err, saved = compute_metrics(original_rgb[:, :, 0], rec_rgb[:, :, 0], k)
+        
+        axes[idx + 1].imshow(rec_rgb)
+        axes[idx + 1].set_title(f"Rank k={k}\nSaved: {saved*100:.1f}%")
+        axes[idx + 1].axis('off')
+        
+    plt.tight_layout()
+    plt.show()
 if __name__ == "__main__":
 
     toy_matrix = np.array([
@@ -132,3 +169,6 @@ if __name__ == "__main__":
     img = load_grayscale_image("sample.jpg")
     _, _, _, var_ratio = compute_pca_scratch(img, n_components=50)
     plot_explained_variance(var_ratio, threshold=0.95)
+
+    rgb_img = load_rgb_image("sample.jpg")
+    plot_rgb_compression(rgb_img)
