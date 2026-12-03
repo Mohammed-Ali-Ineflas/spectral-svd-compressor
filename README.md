@@ -1,4 +1,4 @@
-# Spectral Image Compressor via SVD (From Scratch)
+# Spectral Image Compressor via SVD & PCA (From Scratch)
 
 A pure Python and NumPy implementation of Singular Value Decomposition (SVD) for low-rank image approximation and dimensionality reduction. Built without high-level linear algebra wrappers (`np.linalg.svd` or `scikit-learn`) to demonstrate the underlying matrix factorization mechanics.
 
