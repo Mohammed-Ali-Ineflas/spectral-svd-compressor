@@ -29,3 +29,9 @@ pip install -r requirements.txt
 
 * **Rank $k=50$:** Achieves **87.5% storage reduction** with only **3.0% relative Frobenius error**, preserving structural details of the landscape.
 * **Rank $k=100$:** Yields **75.1% compression** with **1.6% error**, visually indistinguishable from the original $864 \times 750$ image.
+
+### Cumulative Explained Variance (PCA)
+
+![Explained Variance Curve](variance_curve.png)
+
+* Only **6 principal components** out of 750 are required to capture **95% of the image's variance**, confirming strong spatial redundancy.

@@ -74,6 +74,45 @@ def plot_compression_results(original: np.ndarray, U: np.ndarray, S: np.ndarray,
     plt.tight_layout()
     plt.show()
 
+def compute_pca_scratch(X:np.ndarray, n_components : int ):
+    """
+    Perforn principal component analysis (PCA) from scratch usinf SVD.
+    Returns the projected data, principal components, mean vector, and explained variance ratio.
+    """
+    #1. center the data by subtracing the feature-wise mean 
+    mean = np.mean(X , axis=0)
+    X_centered = X - mean
+
+    #2. apply SVD on the centered matrix 
+    _, S, VT = compute_svd_scratch(X_centered)
+
+    #3. Compute the explained variance ratio for each component 
+    eigenvalues = S ** 2
+    explained_variance_ratio = eigenvalues / np.sum(eigenvalues)
+
+    #4. Project the data onto the top k principal components 
+    components = VT[:n_components]
+    X_projected = X_centered @ components.T
+
+    return X_projected,components,mean,explained_variance_ratio
+
+def plot_explained_variance(explained_variance_ratio: np.ndarray, threshold: float = 0.95):
+    """Plot the cumulative explained variance to determine the optimal number of components."""
+    cumulative_variance = np.cumsum(explained_variance_ratio)
+    k_optimal = np.argmax(cumulative_variance >= threshold) + 1
+
+    plt.figure(figsize=(8, 4))
+    plt.plot(range(1, len(cumulative_variance) + 1), cumulative_variance * 100, linewidth=2)
+    plt.axhline(y=threshold * 100, color='r', linestyle='--', label=f'{int(threshold*100)}% Variance Threshold')
+    plt.axvline(x=k_optimal, color='g', linestyle='--', label=f'Optimal k = {k_optimal}')
+    
+    plt.title("Cumulative Explained Variance (PCA)")
+    plt.xlabel("Number of Principal Components (k)")
+    plt.ylabel("Cumulative Variance Explained (%)")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
 if __name__ == "__main__":
 
@@ -90,3 +129,6 @@ if __name__ == "__main__":
     img = load_grayscale_image("sample.jpg")
     U, S, Vt = compute_svd_scratch(img)
     plot_compression_results(img, U, S, Vt)
+    img = load_grayscale_image("sample.jpg")
+    _, _, _, var_ratio = compute_pca_scratch(img, n_components=50)
+    plot_explained_variance(var_ratio, threshold=0.95)
